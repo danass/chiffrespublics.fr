@@ -65,6 +65,23 @@ const GRAVITY_LABELS = {
     4: 'Blessé léger'
 };
 
+// Cache for factors data
+let factorsCache = null;
+
+async function loadFactorsData() {
+    if (factorsCache) return factorsCache;
+
+    try {
+        const filePath = path.join(process.cwd(), 'data', 'causes', 'factors.json');
+        const content = await fs.readFile(filePath, 'utf-8');
+        factorsCache = JSON.parse(content);
+        return factorsCache;
+    } catch (error) {
+        console.error('Error loading factors data:', error);
+        return null;
+    }
+}
+
 export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const view = searchParams.get('view') || 'summary';
@@ -76,6 +93,31 @@ export async function GET(request) {
     // Load data
     const alcoholData = await loadAlcoholData();
     const usagersData = await loadUsagersData();
+    const factorsData = await loadFactorsData();
+
+    // View: factors - Get accident factors/causes (non-exclusive)
+    if (view === 'factors') {
+        if (!factorsData) {
+            return Response.json({ error: 'Factors data not available' }, { status: 404 });
+        }
+
+        const targetYear = year || '2024';
+        const yearData = factorsData.years[targetYear];
+
+        if (!yearData) {
+            return Response.json({ error: `No factors data for year ${targetYear}` }, { status: 404 });
+        }
+
+        return Response.json({
+            year: targetYear,
+            source: factorsData.source,
+            methodology: factorsData.methodology,
+            display_note: factorsData.display_note,
+            total_deaths: yearData.total_deaths,
+            factors: yearData.factors,
+            combinations_note: yearData.combinations?.note
+        });
+    }
 
     // View: gravity - Get gravity stats from BAAC usagers (2024)
     if (view === 'gravity') {

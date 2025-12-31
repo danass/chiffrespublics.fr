@@ -234,7 +234,8 @@ export default function ExplorerPage() {
         return null;
     };
 
-    const availableYears = Object.keys(CARACT_RESOURCES).sort((a, b) => b - a);
+    // Available years for BAAC data (we have local CSVs for these)
+    const availableYears = ['2024', '2023', '2022', '2021', '2020', '2019'];
     const totalPages = Math.ceil(totalCount / pageSize);
 
     const handleExport = () => {

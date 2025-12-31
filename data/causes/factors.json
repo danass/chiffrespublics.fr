@@ -1,0 +1,95 @@
+{
+    "source": "ONISR - Bilan de l'accidentalité routière 2024",
+    "methodology": "Facteurs comportementaux des présumés responsables d'accidents mortels. ATTENTION: Les facteurs ne sont PAS exclusifs - jusqu'à 3 facteurs peuvent être enregistrés par accident. Un même accident peut impliquer alcool + vitesse + stupéfiants. Le total dépasse donc 100%.",
+    "note": "Les facteurs humains contribuent à 92% des accidents mortels.",
+    "display_note": "% des accidents mortels où ce facteur était présent (non exclusif)",
+    "years": {
+        "2024": {
+            "total_deaths": 3432,
+            "deaths_metro": 3193,
+            "total_injured": 236000,
+            "serious_injured": 16000,
+            "factors": [
+                {
+                    "code": "speed",
+                    "label": "Vitesse excessive ou inadaptée",
+                    "pct": 29,
+                    "icon": "🚗",
+                    "accidents_count_estimate": 926
+                },
+                {
+                    "code": "alcohol",
+                    "label": "Alcool",
+                    "pct": 22,
+                    "icon": "🍺",
+                    "accidents_count_estimate": 702
+                },
+                {
+                    "code": "inattention",
+                    "label": "Inattention / Téléphone",
+                    "pct": 14,
+                    "icon": "📱",
+                    "accidents_count_estimate": 447
+                },
+                {
+                    "code": "drugs",
+                    "label": "Stupéfiants",
+                    "pct": 13,
+                    "icon": "💊",
+                    "accidents_count_estimate": 415
+                },
+                {
+                    "code": "dangerous_maneuver",
+                    "label": "Manœuvres dangereuses",
+                    "pct": 11,
+                    "icon": "⚠️",
+                    "accidents_count_estimate": 351
+                },
+                {
+                    "code": "illness",
+                    "label": "Malaises",
+                    "pct": 10,
+                    "icon": "🏥",
+                    "accidents_count_estimate": 319
+                },
+                {
+                    "code": "fatigue",
+                    "label": "Fatigue / Somnolence",
+                    "pct": 8,
+                    "icon": "😴",
+                    "accidents_count_estimate": 256,
+                    "note": "Estimation, particulièrement sur autoroute"
+                }
+            ],
+            "combinations": {
+                "note": "Les données détaillées sur les combinaisons de facteurs ne sont pas disponibles en open data",
+                "example": "Un accident mortel peut être classé à la fois dans 'Vitesse' ET 'Alcool' si les deux facteurs étaient présents"
+            }
+        },
+        "2023": {
+            "total_deaths": 3402,
+            "factors": [
+                {
+                    "code": "speed",
+                    "label": "Vitesse",
+                    "pct": 28
+                },
+                {
+                    "code": "alcohol",
+                    "label": "Alcool",
+                    "pct": 23
+                },
+                {
+                    "code": "drugs",
+                    "label": "Stupéfiants",
+                    "pct": 12
+                },
+                {
+                    "code": "inattention",
+                    "label": "Inattention",
+                    "pct": 13
+                }
+            ]
+        }
+    }
+}
