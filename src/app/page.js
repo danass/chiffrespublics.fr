@@ -3,39 +3,25 @@
 import { useState, useEffect } from 'react';
 import EvolutionChart from '@/components/charts/EvolutionChart';
 import SourceInfo from '@/components/SourceInfo';
-import { CARACT_RESOURCES, getResourceProfile, DATA_SOURCE } from '@/lib/api';
+import { DATA_SOURCE } from '@/lib/api';
 
 export default function Home() {
+  const [summary, setSummary] = useState(null);
   const [evolutionData, setEvolutionData] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [latestYearStats, setLatestYearStats] = useState(null);
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const years = Object.keys(CARACT_RESOURCES).sort((a, b) => a - b);
-        const results = [];
+        // Fetch summary stats
+        const summaryRes = await fetch('/api/series?view=summary');
+        const summaryData = await summaryRes.json();
+        setSummary(summaryData);
 
-        for (const year of years) {
-          const resourceId = CARACT_RESOURCES[year];
-          const profile = await getResourceProfile(resourceId);
-          const count = profile.profile?.total_lines || 0;
-          results.push({ year: parseInt(year), count });
-        }
-
-        setEvolutionData(results);
-
-        // Get latest year stats
-        const latest = results[results.length - 1];
-        const previous = results[results.length - 2];
-        if (latest && previous) {
-          const change = ((latest.count - previous.count) / previous.count * 100).toFixed(1);
-          setLatestYearStats({
-            year: latest.year,
-            count: latest.count,
-            change: parseFloat(change),
-          });
-        }
+        // Fetch evolution data for chart (last 50 years for readability)
+        const evolutionRes = await fetch('/api/series?view=evolution&metric=tues&start_year=1970');
+        const evolutionJson = await evolutionRes.json();
+        setEvolutionData(evolutionJson.data || []);
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -68,9 +54,9 @@ export default function Home() {
       {/* Hero */}
       <section className="hero">
         <div className="container">
-          <h1>Accidents de la route en France</h1>
+          <h1>Sécurité Routière en France</h1>
           <p className="hero-subtitle">
-            Visualisation des données officielles de sécurité routière (BAAC/ONISR)
+            Données officielles 1954-2024 · ONISR/BAAC
           </p>
         </div>
       </section>
@@ -81,36 +67,51 @@ export default function Home() {
           {/* Stats Cards */}
           <div className="section-title">
             <span className="section-title-accent"></span>
-            Chiffres clés
+            Bilan {summary?.latest?.year || 2024}
           </div>
 
           <div className="stats-grid">
-            <div className="stat-card">
+            {/* Personnes tuées */}
+            <div className="stat-card stat-card-highlight">
               <div className="stat-value">
-                {loading ? '...' : latestYearStats?.count?.toLocaleString('fr-FR') || '-'}
+                {loading ? '...' : summary?.latest?.tues?.toLocaleString('fr-FR') || '-'}
               </div>
               <div className="stat-label">
-                Accidents corporels en {latestYearStats?.year || '2024'}
+                Personnes tuées en {summary?.latest?.year || 2024}
               </div>
-              {latestYearStats && (
-                <div className={`stat-trend ${latestYearStats.change > 0 ? 'negative' : 'positive'}`}>
-                  {latestYearStats.change > 0 ? '↑' : '↓'} {Math.abs(latestYearStats.change)}% vs {latestYearStats.year - 1}
+              {summary?.change_from_previous && (
+                <div className={`stat-trend ${summary.change_from_previous.tues > 0 ? 'negative' : 'positive'}`}>
+                  {summary.change_from_previous.tues > 0 ? '↑' : '↓'} {Math.abs(summary.change_from_previous.tues)} ({summary.change_from_previous.tues_pct > 0 ? '+' : ''}{summary.change_from_previous.tues_pct}%) vs {(summary?.latest?.year || 2024) - 1}
                 </div>
               )}
             </div>
 
+            {/* Accidents */}
             <div className="stat-card">
               <div className="stat-value">
-                {loading ? '...' : evolutionData.length || '-'}
+                {loading ? '...' : summary?.latest?.accidents?.toLocaleString('fr-FR') || '-'}
               </div>
-              <div className="stat-label">Années de données</div>
+              <div className="stat-label">Accidents corporels</div>
             </div>
 
+            {/* Blessés */}
             <div className="stat-card">
-              <div className="stat-value">4</div>
-              <div className="stat-label">Tables de données</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--muted)', marginTop: '8px' }}>
-                Caractéristiques, Lieux, Véhicules, Usagers
+              <div className="stat-value">
+                {loading ? '...' : summary?.latest?.blesses?.toLocaleString('fr-FR') || '-'}
+              </div>
+              <div className="stat-label">Personnes blessées</div>
+            </div>
+          </div>
+
+          {/* Reduction highlight */}
+          <div className="reduction-banner">
+            <div className="reduction-content">
+              <div className="reduction-icon">📉</div>
+              <div className="reduction-text">
+                <strong>-{summary?.reduction_from_peak || 81}%</strong> de mortalité depuis le pic de {summary?.peak?.year || 1972}
+                <span className="reduction-detail">
+                  ({summary?.peak?.tues?.toLocaleString('fr-FR') || '16 545'} tués en {summary?.peak?.year || 1972})
+                </span>
               </div>
             </div>
           </div>
@@ -118,19 +119,41 @@ export default function Home() {
           {/* Evolution Chart */}
           <div className="section-title">
             <span className="section-title-accent"></span>
-            Évolution
+            Évolution de la mortalité routière
           </div>
 
           <div className="chart-container">
             <div className="chart-header">
               <div>
-                <div className="chart-title">Accidents corporels par année</div>
+                <div className="chart-title">Personnes tuées par an (1970-2024)</div>
                 <div className="chart-subtitle">
-                  Nombre d&apos;accidents ayant fait au moins une victime
+                  France métropolitaine · Source: ONISR
                 </div>
               </div>
             </div>
-            <EvolutionChart data={evolutionData} loading={loading} />
+            <EvolutionChart
+              data={evolutionData.map(d => ({ year: d.year, count: d.total }))}
+              loading={loading}
+            />
+          </div>
+
+          {/* Quick Links */}
+          <div className="section-title">
+            <span className="section-title-accent"></span>
+            Explorer les données
+          </div>
+
+          <div className="quick-links-grid">
+            <a href="/explorer" className="quick-link-card">
+              <div className="quick-link-icon">🔍</div>
+              <div className="quick-link-title">Explorer détaillé</div>
+              <div className="quick-link-desc">Données BAAC 2019-2024 par département, luminosité, météo</div>
+            </a>
+            <a href="/causes" className="quick-link-card">
+              <div className="quick-link-icon">📊</div>
+              <div className="quick-link-title">Causes et facteurs</div>
+              <div className="quick-link-desc">Alcool, vitesse et autres facteurs d'accidents</div>
+            </a>
           </div>
 
           {/* Source */}
@@ -145,6 +168,9 @@ export default function Home() {
             Données ouvertes · <a href={DATA_SOURCE.url} target="_blank" rel="noopener noreferrer">
               Source: {DATA_SOURCE.name}
             </a>
+            <span style={{ marginLeft: '20px', opacity: 0.7 }}>
+              Couverture: {summary?.coverage?.tues || '1954-2024'}
+            </span>
           </p>
         </div>
       </footer>

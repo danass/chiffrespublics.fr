@@ -1092,3 +1092,96 @@ a {
     flex-wrap: wrap;
   }
 }
+
+/* Dashboard Reduction Banner */
+.reduction-banner {
+  margin: 32px 0;
+  padding: 24px 32px;
+  background: linear-gradient(135deg, rgba(0, 212, 170, 0.1) 0%, rgba(14, 165, 233, 0.1) 100%);
+  border: 1px solid rgba(0, 212, 170, 0.3);
+  border-radius: 16px;
+}
+
+.reduction-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.reduction-icon {
+  font-size: 2rem;
+}
+
+.reduction-text {
+  font-size: 1.1rem;
+}
+
+.reduction-text strong {
+  font-size: 1.5rem;
+  color: var(--accent);
+  margin-right: 8px;
+}
+
+.reduction-detail {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Highlight stat card */
+.stat-card-highlight {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.1) 0%, rgba(249, 115, 22, 0.1) 100%);
+  border-color: rgba(220, 38, 38, 0.3);
+}
+
+/* Quick Links Grid */
+.quick-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.quick-link-card {
+  padding: 24px;
+  background: rgba(0, 212, 170, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.quick-link-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 212, 170, 0.15);
+}
+
+.quick-link-icon {
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+
+.quick-link-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.quick-link-desc {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Responsive for dashboard */
+@media (max-width: 768px) {
+  .reduction-content {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .reduction-text strong {
+    display: block;
+  }
+}
